@@ -1,0 +1,105 @@
+{
+  "budget_s": 1200,
+  "phases": [
+    {
+      "name": "baseline",
+      "rate": 5000,
+      "secs": 240
+    },
+    {
+      "name": "peak",
+      "rate": 40000,
+      "secs": 300
+    },
+    {
+      "name": "sink-outage",
+      "rate": 5000,
+      "secs": 180
+    },
+    {
+      "name": "recovery",
+      "rate": 5000,
+      "secs": 240
+    },
+    {
+      "name": "peak-2",
+      "rate": 40000,
+      "secs": 240
+    }
+  ],
+  "writer_wall_s": 1200.1,
+  "written": 24899914,
+  "sink_at_writer_end": {
+    "received": 24895921,
+    "unique": 24895921,
+    "dups": 0,
+    "noseq": 0,
+    "overflow": 0,
+    "requests": 3363,
+    "rejected_503": 1123,
+    "max_seq": 24895920,
+    "lag_p50_s": 0.5,
+    "lag_p99_s": 145.9,
+    "lag_max_s": 199.0
+  },
+  "sink_final": {
+    "received": 24899914,
+    "unique": 24899914,
+    "dups": 0,
+    "noseq": 0,
+    "overflow": 0,
+    "requests": 3364,
+    "rejected_503": 1123,
+    "max_seq": 24899913,
+    "lag_p50_s": 0.5,
+    "lag_p99_s": 145.9,
+    "lag_max_s": 199.0
+  },
+  "drain_s_outside_budget": 1.0,
+  "loss": 0,
+  "dups": 0,
+  "loss_pct": 0.0,
+  "dup_pct": 0.0,
+  "final_fb_metrics": {
+    "fluentbit_input_bytes_total{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_records_total{name=\"tail.0\"}": 24899914.0,
+    "fluentbit_input_records_total{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_ring_buffer_writes_total{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_ring_buffer_retries_total{name=\"tail.0\"}": 0.0,
+    "fluentbit_input_ring_buffer_retries_total{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_ring_buffer_retry_failures_total{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_output_proc_records_total{name=\"http.0\"}": 24895921.0,
+    "fluentbit_output_errors_total{name=\"http.0\"}": 0.0,
+    "fluentbit_output_retries_total{name=\"http.0\"}": 1123.0,
+    "fluentbit_output_retries_failed_total{name=\"http.0\"}": 0.0,
+    "fluentbit_output_dropped_records_total{name=\"http.0\"}": 0.0,
+    "fluentbit_storage_chunks": 1.0,
+    "fluentbit_storage_mem_chunks": 0.0,
+    "fluentbit_storage_fs_chunks": 1.0,
+    "fluentbit_storage_fs_chunks_up": 1.0,
+    "fluentbit_storage_fs_chunks_down": 0.0,
+    "fluentbit_input_ingestion_paused{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_overlimit{name=\"tail.0\"}": 0.0,
+    "fluentbit_input_storage_overlimit{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_memory_bytes{name=\"tail.0\"}": 9838278.0,
+    "fluentbit_input_storage_memory_bytes{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_chunks{name=\"tail.0\"}": 5.0,
+    "fluentbit_input_storage_chunks{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_chunks_up{name=\"tail.0\"}": 5.0,
+    "fluentbit_input_storage_chunks_up{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_chunks_down{name=\"tail.0\"}": 0.0,
+    "fluentbit_input_storage_chunks_down{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_chunks_busy{name=\"tail.0\"}": 0.0,
+    "fluentbit_input_storage_chunks_busy{name=\"storage_backlog.1\"}": 0.0,
+    "fluentbit_input_storage_chunks_busy_bytes{name=\"tail.0\"}": 0.0,
+    "fluentbit_input_storage_chunks_busy_bytes{name=\"storage_backlog.1\"}": 0.0
+  },
+  "fb_warn_lines": 2427,
+  "fb_shutdown_tail": [
+    "[2026/12/13 03:52:43.841568079] [ info] [output:http:http.0] thread worker #0 stopping...",
+    "[2026/12/13 03:52:43.841976172] [ info] [output:http:http.0] thread worker #0 stopped",
+    "[2026/12/13 03:52:43.842906151] [ info] [output:http:http.0] thread worker #1 stopping...",
+    "[2026/12/13 03:52:43.843234202] [ info] [output:http:http.0] thread worker #1 stopped",
+    "[2026/12/13 03:52:43.844217312] [ info] [input:tail:tail.0] inotify_fs_remove(): inode=1138094 watch_fd=1"
+  ]
+}

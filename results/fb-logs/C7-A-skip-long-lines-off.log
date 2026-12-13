@@ -1,0 +1,66 @@
+Fluent Bit v4.2.8
+* Copyright (C) 2015-2026 The Fluent Bit Authors
+* Fluent Bit is a CNCF graduated project under the Fluent organization
+* https://fluentbit.io
+
+______ _                  _    ______ _ _             ___   _____ 
+|  ___| |                | |   | ___ (_) |           /   | / __  \
+| |_  | |_   _  ___ _ __ | |_  | |_/ /_| |_  __   __/ /| | `' / /'
+|  _| | | | | |/ _ \ '_ \| __| | ___ \ | __| \ \ / / /_| |   / /  
+| |   | | |_| |  __/ | | | |_  | |_/ / | |_   \ V /\___  |_./ /___
+\_|   |_|\__,_|\___|_| |_|\__| \____/|_|\__|   \_/     |_(_)_____/
+                                                                  
+             Fluent Bit v4.2 – Direct Routes Ahead
+         Celebrating 10 Years of Open, Fluent Innovation!
+
+[2026/12/13 03:31:24.492966450] [ info] [fluent bit] version=4.2.8, commit=419540c428, pid=1
+[2026/12/13 03:31:24.493527982] [ info] [storage] created root path /data/storage
+[2026/12/13 03:31:24.493869469] [ info] [storage] ver=1.5.4, type=memory+filesystem, sync=normal, checksum=off, max_chunks_up=128
+[2026/12/13 03:31:24.493889977] [ info] [storage] backlog input plugin: storage_backlog.1
+[2026/12/13 03:31:24.493894185] [ info] [simd    ] SSE2
+[2026/12/13 03:31:24.493896450] [ info] [cmetrics] version=1.0.6
+[2026/12/13 03:31:24.493898634] [ info] [ctraces ] version=0.6.6
+[2026/12/13 03:31:24.493943168] [ info] [input:tail:tail.0] initializing
+[2026/12/13 03:31:24.493960591] [ info] [input:tail:tail.0] storage_strategy='filesystem' (memory + filesystem)
+[2026/12/13 03:31:24.501847342] [ info] [input:tail:tail.0] db: delete unmonitored stale inodes from the database: count=0
+[2026/12/13 03:31:24.501901955] [ info] [input:storage_backlog:storage_backlog.1] initializing
+[2026/12/13 03:31:24.501907305] [ info] [input:storage_backlog:storage_backlog.1] storage_strategy='memory' (memory only)
+[2026/12/13 03:31:24.501923656] [ info] [input:storage_backlog:storage_backlog.1] queue memory limit: 4.8M
+[2026/12/13 03:31:24.502231079] [ info] [output:http:http.0] worker #0 started
+[2026/12/13 03:31:24.533406995] [ info] [output:http:http.0] worker #1 started
+[2026/12/13 03:31:24.534257385] [ info] [http_server] listen iface=0.0.0.0 tcp_port=2020
+[2026/12/13 03:31:24.534278585] [ info] [sp] stream processor started
+[2026/12/13 03:31:24.534327147] [ info] [engine] Shutdown Grace Period=5, Shutdown Input Grace Period=2
+[2026/12/13 03:31:25.842822108] [ info] [input:tail:tail.0] inotify_fs_add(): inode=1138073 watch_fd=1 name=/logs/app.log
+[2026/12/13 03:31:26.844939638] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:27.843434045] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:28.842887717] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:29.842799505] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:30.27442738] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:30.27472635] [ info] [input:tail:tail.0] inotify_fs_remove(): inode=1138073 watch_fd=1
+[2026/12/13 03:31:30.841967936] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:30.842018733] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:31.842353162] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:32.841866927] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:33.842441347] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:34.842533877] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:35.841936934] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:36.842101681] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:37.841920161] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:38.842010696] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:39.842086220] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:40.849780542] [error] [input:tail:tail.0] file=/logs/app.log requires a larger buffer size, lines are too long. Skipping file.
+[2026/12/13 03:31:41.882062037] [ info] [input:tail:tail.0] inotify_fs_add(): inode=1138073 watch_fd=2 name=/logs/app.log
+[2026/12/13 03:31:42.858604756] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:43.842905537] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:44.842726060] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
+[2026/12/13 03:31:45.842253491] [ info] [output:http:http.0] 127.0.0.1:18080, HTTP status=200
+ok
