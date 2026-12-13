@@ -7,6 +7,40 @@ Fluent Bit 운영에서 자주 맞닥뜨리는 edge case를 리서치하고, 각
 - 전체 edge case 측정 결과: `results/edge-cases.json` (+ 변형별 Fluent Bit 로그 `results/fb-logs/`)
 - 20분 스트레스 결과: [results/stress-20min/](results/stress-20min/)
 
+## 아키텍처
+
+```mermaid
+flowchart LR
+    subgraph HOST["호스트 (WSL2)"]
+        W["writer.py<br/>순번 라인 생성<br/>rate 스케줄 · 로테이션 · 초장문 주입"]
+        LOG[("/logs/app.log<br/>(+ app.log.1 회전본)")]
+        ORCH["오케스트레이터<br/>edge_cases.py / stress.py<br/>타임라인 이벤트 · 샘플링"]
+        SINK["Sink 127.0.0.1:18080<br/>seq별 수신 횟수 집계<br/>유실 · 중복 · 지연 계산<br/>503 응답 토글"]
+    end
+
+    subgraph FB["Fluent Bit 컨테이너 (fluent/fluent-bit:4.2, --network host)"]
+        TAIL["INPUT tail<br/>DB 오프셋 · read_from_head<br/>skip_long_lines · multiline.parser"]
+        FILT["FILTER parser (선택)<br/>json · Reserve_Data"]
+        BUF[("storage.type filesystem<br/>/data/storage<br/>total_limit_size")]
+        OUT["OUTPUT http<br/>retry_limit · scheduler.cap<br/>workers"]
+        MET["HTTP :2020<br/>/api/v2/metrics/prometheus"]
+    end
+
+    W -- "append" --> LOG
+    LOG -- "tail 읽기" --> TAIL
+    TAIL --> FILT --> BUF
+    BUF -- "chunk 전송 (재시도)" --> OUT
+    OUT -- "JSON POST /ingest" --> SINK
+    ORCH -- "docker run/kill/stop" --> FB
+    ORCH -- "503 토글 / 상태" --> SINK
+    ORCH -- "지표 샘플링" --> MET
+    ORCH -. "시작/종료" .-> W
+```
+
+- **데이터 경로**: writer → 로그 파일 → tail → (parser) → 버퍼 → http output → sink. 유실/중복은 sink가 순번으로 판정합니다.
+- **제어 경로**: 오케스트레이터가 Fluent Bit 컨테이너를 죽이거나 재시작하고, sink의 응답 상태를 바꿔 목적지 장애를 만듭니다.
+- **관측 경로**: Fluent Bit 지표(재시도, 드롭, chunk 수)와 sink 집계를 같은 시점에 샘플링해 비교합니다.
+
 ## 환경
 
 | 항목 | 값 |
