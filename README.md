@@ -117,6 +117,56 @@ C5/C6은 순번 대조가 아니라 **수신 레코드 수**로 판정했습니�
 
 **해석 주의**: sink의 지연 백분위수(`lag_p99`, `lag_max`)는 **누적값**이라 장애 구간 레코드가 계속 포함됩니다. 그래서 종료 시점 p99 147초, 최대 199초는 "180초 장애 + 따라잡기" 시간을 반영한 값이고, 실제 정상화는 복구 후 약 1분이었습니다. 샘플별 `received` 증가율로 구간 처리량을 보는 편이 정확합니다.
 
+## 참고: 같은 20분 스트레스를 Vector로 실행
+
+[`harness/stress_vector.py`](harness/stress_vector.py)는 Fluent Bit 스트레스와 같은 phase 스케줄(20분, peak 2회, sink 503 구간)을 Vector 0.63.0으로 실행했습니다. 설정은 file source, disk buffer 2 GiB, `when_full = block`, retry 기본값입니다. 결과: [results/stress-vector/](results/stress-vector/).
+
+| 지표 | Fluent Bit (`stress-20min`) | Vector (`stress-vector`) |
+|------|------|------|
+| 기록한 라인 | 24,899,914 | 24,899,904 |
+| 유실 / 중복 | 0 / 0 | 0 / 0 |
+| 목적지 503 재시도 | 재시도 1,123, 최종 실패 0 | 재시도 경고 30줄, 최종 실패 0 |
+| writer 실측 시간 / 드레인(예산 밖) | 1,200.1초 / 1초 | 1,200.1초 / 0.5초 |
+| 종료 시점 `lag_p99` / `lag_max` (누적) | 147초 / 199초 | 150.1초 / 192.7초 |
+
+**해석 주의**:
+
+- 두 엔진 모두 이 구성에서 유실과 중복이 없었습니다. 이 테스트만으로 어느 쪽이 더 낫다고 말할 수 없습니다.
+- Vector는 기본 retry 설정을 그대로 썼고 재시도 한도를 명시적으로 바꾸지 않았습니다. 이번 장애(180초)는 어떤 한도도 넘지 않았을 가능성이 있습니다. 그래서 ablation의 `retry=3` 조합과 같은 조건으로 비교한 결과는 아닙니다.
+- Vector 쪽 로그 경고는 503 재시도에 대한 것뿐이었습니다. 리소스 사용량은 수집하지 않았습니다.
+- 목적지는 같은 Python sink이며 단일 실행입니다.
+
+## Ablation: 피크 + 목적지 장애에서 버퍼/재시도/가드레일 조합 비교
+
+[`harness/ablation.py`](harness/ablation.py)가 2×2×2 = 8개 조합을 같은 부하로 돌렸습니다.
+
+- storage: `memory` | `filesystem`
+- retry: `retry_limit 3` | `no_limits`
+- guardrail: `off` | `on` (memory는 `mem_buf_limit 50M`, filesystem은 `storage.total_limit_size 100M`)
+
+부하: 5k/s 4초 → **40k/s 피크 20초 (그 동안 sink 503)** → 5k/s 13.5초. 조합당 37.5초, 전체 트래픽 300초. 로그에서 피크 중 지표를 샘플링했습니다. 결과: [results/ablation/ablation.md](results/ablation/ablation.md), 원자료 [ablation.json](results/ablation/ablation.json).
+
+| 순위 | 조합 | 유실 | 중복 | lag p99(s) | dropped 지표 | paused/overlimit 로그 |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | memory, retry=no_limits, guard=on | 0 | 0 | 26.9 | 0 | 24 |
+| 2 | memory, retry=no_limits, guard=off | 0 | 0 | 27.2 | 0 | 0 |
+| 3 | memory, retry=3, guard=on | 0 | 0 | 27.9 | 0 | 30 |
+| 4 | filesystem, retry=no_limits, guard=off | 0 | 0 | 28.2 | 0 | 0 |
+| 5 | memory, retry=3, guard=off | 0 | 0 | 28.5 | 0 | 0 |
+| 6 | filesystem, retry=3, guard=off | **8,437** | 0 | 27.3 | 8,437 | 0 |
+| 7 | filesystem, retry=no_limits, guard=on | **398,238** | 0 | 19.2 | 398,238 | 0 |
+| 8 | filesystem, retry=3, guard=on | **399,993** | 0 | 17.8 | 399,993 | 0 |
+
+해석:
+
+- **filesystem + guard=on(100M 상한)은 재시도 설정과 무관하게 약 40%를 잃었습니다.** 피크 중 쌓이는 양(약 9 MB/s × 20초)이 100M 상한을 넘었고, 상한 초과 시 가장 오래된 chunk가 삭제되었습니다. `retry_limit`을 `no_limits`로 바꿔도 소용없었습니다. 상한은 "장애 시간 × 입력 속도"보다 커야 합니다.
+- **filesystem + guard=off에서는 `retry_limit`이 유실을 가릅니다.** `retry=3`은 8,437건을 잃었고, `no_limits`는 0이었습니다. 20초 장애가 재시도 한도를 넘긴 결과입니다.
+- **memory는 이번 부하에서 두 retry 설정 모두 0 유실이었습니다.** 메모리 버퍼가 피크 전체를 담았고(약 142 MB), `mem_buf_limit 50M` 가드는 입력을 일시정지시켰을 뿐 버리지 않았습니다.
+- **lag 값은 유실이 큰 조합에서 낮게 나옵니다.** 버려진 레코드는 지연 측정에 포함되지 않기 때문입니다. 지연은 유실과 함께 봐야 합니다.
+- 피크 단계의 Fluent Bit 지표는 조합에 따라 크게 달랐습니다: memory 조합은 `storage_memory_bytes`가 50~142 MB, filesystem 조합은 `fs_chunks`가 51~89개였습니다.
+
+**한계**: 조합당 1회 실행입니다. 20초 장애와 100M/50M 상한은 이 부하 기준의 값이므로, 다른 부하에서는 순위가 달라질 수 있습니다.
+
 ## 권장 구성 (테스트로 검증된 패턴)
 
 ```ini
@@ -160,6 +210,8 @@ C5/C6은 순번 대조가 아니라 **수신 레코드 수**로 판정했습니�
 - 디스크를 실제로 가득 채우는 테스트(E9), 종료 시 backlog flush(E10), 목적지 throttling은 **리서치만** 했고 측정하지 않았습니다.
 - 목적지는 Python sink입니다. 40k/s를 밀리지 않은 결과는 **이 sink의 성능과 Fluent Bit 성능이 섞인** 값입니다. 실제 백엔드에서는 다를 수 있습니다.
 - 단일 실행입니다. 반복 실험이나 통계적 신뢰구간은 없습니다.
+- Ablation은 조합당 1회 실행이고, 20초 장애 · 50M/100M 상한은 이 부하에 맞춘 값입니다. 다른 부하에서는 순위가 달라질 수 있습니다.
+- Vector 스트레스는 Fluent Bit 쪽과 기본 설정 수준까지만 맞췄습니다. retry 한도, 메모리 버퍼 등 세부 설정을 Fluent Bit과 같은 축으로 맞춘 비교는 하지 않았습니다.
 
 ## 재현 방법
 
@@ -175,6 +227,12 @@ python3 harness/edge_cases.py --only C7 --out results/edge-cases.json
 
 # 20분 스트레스 (writer 합계 1200초, 드레인은 예산 밖)
 python3 harness/stress.py --out-dir results/stress-20min
+
+# ablation 8개 조합 (트래픽 합계 300초). 중단된 경우 완료된 조합은 건너뛰기
+python3 harness/ablation.py --out-dir results/ablation --resume
+
+# Vector로 같은 20분 스트레스 (1분 스모크: --smoke)
+python3 harness/stress_vector.py --out-dir results/stress-vector
 ```
 
 실행 중 임시 데이터는 `FB_RUNS_DIR`(기본: 시스템 temp 아래 `fb-edge-runs`)에 쌓입니다. 스트레스 실행은 최대 약 5 GB를 씁니다.
@@ -188,9 +246,13 @@ harness/common.py          sink, writer, Fluent Bit 컨테이너 제어, 설정 
 harness/writer.py          순번 라인 writer CLI
 harness/edge_cases.py      C1~C7 매트릭스 (naive vs 대응 설정)
 harness/stress.py          20분 스트레스 (phase 스케줄, 샘플링)
+harness/ablation.py        버퍼/재시도/가드레일 8개 조합 비교 (피크 + 장애)
+harness/stress_vector.py   같은 20분 스트레스를 Vector로 실행
 results/edge-cases.json    edge case 측정 결과
 results/fb-logs/           C7 Fluent Bit 로그
 results/stress-20min/      스트레스 요약, 샘플(10초 간격), 사용한 설정, 경고 로그
+results/ablation/          조합별 결과 (ablation.md 표, ablation.json 원자료)
+results/stress-vector/     Vector 스트레스 요약, 샘플, 경고 로그
 ```
 
 ## 참고 자료

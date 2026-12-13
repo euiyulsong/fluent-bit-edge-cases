@@ -1,0 +1,63 @@
+{
+  "engine": "vector 0.63.0",
+  "smoke": false,
+  "budget_s": 1200.0,
+  "phases": [
+    {
+      "name": "baseline",
+      "rate": 5000,
+      "secs": 240.0
+    },
+    {
+      "name": "peak",
+      "rate": 40000,
+      "secs": 300.0
+    },
+    {
+      "name": "sink-outage",
+      "rate": 5000,
+      "secs": 180.0
+    },
+    {
+      "name": "recovery",
+      "rate": 5000,
+      "secs": 240.0
+    },
+    {
+      "name": "peak-2",
+      "rate": 40000,
+      "secs": 240.0
+    }
+  ],
+  "writer_wall_s": 1200.1,
+  "written": 24899904,
+  "sink_final": {
+    "received": 24899904,
+    "unique": 24899904,
+    "dups": 0,
+    "noseq": 0,
+    "overflow": 0,
+    "requests": 1193,
+    "rejected_503": 34,
+    "max_seq": 24899903,
+    "lag_p50_s": 0.4,
+    "lag_p99_s": 147.8,
+    "lag_max_s": 192.7
+  },
+  "drain_s_outside_budget": 0.5,
+  "loss": 0,
+  "dups": 0,
+  "loss_pct": 0.0,
+  "dup_pct": 0.0,
+  "final_vector_metrics": {
+    "vector_buffer_sent_events_total{buffer_id=\"metrics\",buffer_type=\"memory\",component_id=\"metrics\",component_kind=\"sink\",component_type=\"prometheus_exporter\",host=\"yorih\",stage=\"0\"} 107072": 1797168777855.0,
+    "vector_buffer_sent_events_total{buffer_id=\"http_out\",buffer_type=\"disk\",component_id=\"http_out\",component_kind=\"sink\",component_type=\"http\",host=\"yorih\",stage=\"0\"} 24874423": 1797168777855.0,
+    "vector_component_sent_events_total{component_id=\"app\",component_kind=\"source\",component_type=\"file\",host=\"yorih\",output=\"_default\"} 24882875": 1797168777855.0,
+    "vector_component_sent_events_total{component_id=\"internal\",component_kind=\"source\",component_type=\"internal_metrics\",host=\"yorih\",output=\"_default\"} 107072": 1797168777855.0,
+    "vector_component_sent_events_total{component_id=\"norm\",component_kind=\"transform\",component_type=\"remap\",host=\"yorih\",output=\"_default\"} 24882875": 1797168777855.0,
+    "vector_component_sent_events_total{component_id=\"metrics\",component_kind=\"sink\",component_type=\"prometheus_exporter\",host=\"yorih\"} 10778": 1797168777855.0,
+    "vector_component_sent_events_total{component_id=\"http_out\",component_kind=\"sink\",component_type=\"http\",host=\"yorih\"} 24874467": 1797168777855.0,
+    "vector_http_client_responses_total{component_id=\"http_out\",component_kind=\"sink\",component_type=\"http\",host=\"yorih\",status=\"200\"} 1192": 1797168777855.0
+  },
+  "warn_lines": 30
+}
